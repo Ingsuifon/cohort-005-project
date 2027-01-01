@@ -41,6 +41,10 @@ interface SidebarProps {
   currentUser: CurrentUser | null;
   recentCourses?: RecentCourse[];
   isTeamAdmin?: boolean;
+  /** PROTOTYPE — throwaway slot above the nav items. */
+  prototypeNavTop?: React.ReactNode;
+  /** PROTOTYPE — throwaway slot above the footer buttons. */
+  prototypeFooterTop?: React.ReactNode;
 }
 
 interface NavItem {
@@ -117,6 +121,8 @@ export function Sidebar({
   currentUser,
   recentCourses = [],
   isTeamAdmin = false,
+  prototypeNavTop,
+  prototypeFooterTop,
 }: SidebarProps) {
   const currentUserRole = currentUser?.role ?? null;
   const [isDark, setIsDark] = useState(false);
@@ -143,6 +149,7 @@ export function Sidebar({
       </div>
 
       <nav className="flex-1 space-y-1 p-3">
+        {prototypeNavTop}
         {navItems
           .filter((item) => isVisible(item, currentUserRole))
           .map((item) => (
@@ -220,6 +227,7 @@ export function Sidebar({
       )}
 
       <div className="border-t border-sidebar-border p-3 space-y-1">
+        {prototypeFooterTop}
         <button
           onClick={toggleDarkMode}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"

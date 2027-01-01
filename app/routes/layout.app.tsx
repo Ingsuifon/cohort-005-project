@@ -1,7 +1,16 @@
-import { Outlet } from "react-router";
+import { Outlet, useSearchParams } from "react-router";
 import type { Route } from "./+types/layout.app";
 import { Sidebar } from "~/components/sidebar";
 import { DevUI } from "~/components/dev-ui";
+// PROTOTYPE — throwaway, never merges to main.
+import {
+  getPrototypeVariant,
+  NotificationPrototypeProvider,
+  PrototypeFooterTop,
+  PrototypeLayer,
+  PrototypeNavTop,
+  PrototypeTopBar,
+} from "~/components/prototype-notifications";
 import { Toaster } from "sonner";
 import { getCurrentUserId, getDevCountry } from "~/lib/session";
 import { getCountryTierInfo, COUNTRIES } from "~/lib/ppp";
@@ -227,24 +236,38 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     isTeamAdmin: userIsTeamAdmin,
   } = loaderData;
 
+  // PROTOTYPE — throwaway: ?variant=A|B|C|D mounts the notification prototype.
+  const [searchParams] = useSearchParams();
+  const prototypeVariant = getPrototypeVariant(searchParams.get("variant"));
+
   return (
-    <div className="flex h-screen overflow-hidden">
-      <Sidebar
-        currentUser={currentUser}
-        recentCourses={recentCourses}
-        isTeamAdmin={userIsTeamAdmin}
-      />
-      <main className="flex-1 overflow-y-auto">
-        <Outlet />
-      </main>
-      <DevUI
-        users={users}
-        currentUser={currentUser}
-        devCountry={devCountry}
-        countryTierInfo={countryTierInfo}
-        countries={countries}
-      />
-      <Toaster position="bottom-right" richColors closeButton />
-    </div>
+    <NotificationPrototypeProvider
+      variant={prototypeVariant}
+      role={currentUser?.role ?? null}
+      isTeamAdmin={userIsTeamAdmin}
+    >
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar
+          currentUser={currentUser}
+          recentCourses={recentCourses}
+          isTeamAdmin={userIsTeamAdmin}
+          prototypeNavTop={<PrototypeNavTop />}
+          prototypeFooterTop={<PrototypeFooterTop />}
+        />
+        <main className="flex-1 overflow-y-auto">
+          <PrototypeTopBar />
+          <Outlet />
+        </main>
+        <PrototypeLayer />
+        <DevUI
+          users={users}
+          currentUser={currentUser}
+          devCountry={devCountry}
+          countryTierInfo={countryTierInfo}
+          countries={countries}
+        />
+        <Toaster position="bottom-right" richColors closeButton />
+      </div>
+    </NotificationPrototypeProvider>
   );
 }
